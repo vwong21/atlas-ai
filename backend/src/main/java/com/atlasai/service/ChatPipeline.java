@@ -15,16 +15,20 @@ import com.atlasai.session.SessionStore;
 
 @Service
 public class ChatPipeline {
+    // Create map to map SessionState with it's handler methods
     private final Map<SessionState, StateHandler> handlers = new EnumMap<>(SessionState.class);
     private final SessionStore sessionStore;
 
+    // sessionStore and handlerList is automatically created by Spring
     public ChatPipeline(SessionStore sessionStore, List<StateHandler> handlerList) {
         this.sessionStore = sessionStore;
         for (StateHandler h : handlerList) {
+            // Adds handler to map and checks if already exists
             if (handlers.put(h.state(), h) != null) {
                 throw new IllegalStateException("More than one handler for state " + h.state());
             }
         }
+        // Checks if every state has a handler in handlers
         for (SessionState s : SessionState.values()) {
             if (!handlers.containsKey(s)) {
                 throw new IllegalStateException("No handler for state " + s);
@@ -33,12 +37,17 @@ public class ChatPipeline {
     }
 
     public ChatResponse handle(String chatId, String messageRequest) {
+        // Search for chat in session store. If doesn't exist, create new one
         ChatSession session = sessionStore.getOrCreate(chatId);
         session.touch();
+
+        // Add customer's latest message
         session.addMessage(new Message(Role.CUSTOMER, messageRequest));
 
+        // Calls appropriate handler for the given state
         String reply = handlers.get(session.getState()).handleMessage(session, messageRequest);
 
+        // Add response to messages and save the session
         session.addMessage(new Message(Role.ASSISTANT, reply));
         sessionStore.save(session);
 
