@@ -16,15 +16,18 @@ import com.atlasai.model.CaseType;
 import com.atlasai.session.ChatSession;
 import com.atlasai.session.SessionState;
 
+// Handler for sessions in CHATTING status. Case has not yet been classified
 @Component
 public class ChattingHandler implements StateHandler {
     private static final Logger log = LoggerFactory.getLogger(ChattingHandler.class);
 
+    // Possible responses for cancellations to make interactions unique
     private static final List<String> CANCELLATION_OPENERS = List.of(
             "I can help with that. Please fill in the details below and I'll get your cancellation request ready.",
             "Sure, I can help you cancel an order. Please provide the details below and I'll take it from there.",
             "Thanks for letting me know. Please enter the details below so I can set up your cancellation request.");
 
+    // Configure and build restClient to make HTTP request to classifier
     private final RestClient restClient;
 
     public ChattingHandler(RestClient.Builder restClientBuilder) {
@@ -62,18 +65,23 @@ public class ChattingHandler implements StateHandler {
     }
 
     private void openCase(ChatSession session, CaseType type) {
+        // Create new case and set the case type
         Case newCase = new Case();
         newCase.setCaseType(type);
+
+        // Add the case to session and set state to COLLECTING
         session.addCase(newCase);
         session.setState(SessionState.COLLECTING);
     }
 
     private String pick(List<String> options) {
+        // Pick a random option
         return options.get(ThreadLocalRandom.current().nextInt(options.size()));
     }
 
     private ClassifyResponse classify(String message) {
         try {
+            // Call classifier service. Returns ClassifyResponse holding CaseType
             ClassifyResponse response = restClient.post().uri("/classify")
                     .body(new ClassifyRequest(message))
                     .retrieve().body(ClassifyResponse.class);
