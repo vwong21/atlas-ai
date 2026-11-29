@@ -27,6 +27,24 @@ public class ChattingHandler implements StateHandler {
             "Sure, I can help you cancel an order. Please provide the details below and I'll take it from there.",
             "Thanks for letting me know. Please enter the details below so I can set up your cancellation request.");
 
+    // Possible responses for return exchanges to make interactions unique
+    private static final List<String> RETURN_EXCHANGE_OPENERS = List.of(
+            "I can help with that. Please fill in the details below and I'll get your return or exchange request ready.",
+            "Sure, I can help you with a return or exchange. Please provide the details below and I'll take it from there.",
+            "Thanks for letting me know. Please enter the details below so I can set up your return or exchange request.");
+
+    // Possible responses for service requests to make interactions unique
+    private static final List<String> SERVICE_REQUEST_OPENERS = List.of(
+            "I can help with that. Please fill in the details below and I'll get your service request ready.",
+            "Sure, I can help you arrange service. Please provide the details below and I'll take it from there.",
+            "Thanks for letting me know. Please enter the details below so I can set up your service request.");
+
+    // Possible responses for appliance conditions to make interactions unique
+    private static final List<String> APPLIANCE_CONDITION_OPENERS = List.of(
+            "I'm sorry to hear that. Please fill in the details below and I'll get your report ready.",
+            "I'm sorry about the trouble with your appliance. Please provide the details below and I'll take it from there.",
+            "Thanks for letting me know. Please enter the details below and provide pictures of the issue so I can set up your report.");
+
     // Configure and build restClient to make HTTP request to classifier
     private final RestClient restClient;
 
@@ -48,9 +66,17 @@ public class ChattingHandler implements StateHandler {
                 openCase(session, type);
                 return pick(CANCELLATION_OPENERS);
             }
-            case RETURN_EXCHANGE, SERVICE_REQUEST, APPLIANCE_CONDITION -> {
+            case RETURN_EXCHANGE -> {
                 openCase(session, type);
-                return "Placeholder opener for " + type;
+                return pick(RETURN_EXCHANGE_OPENERS);
+            }
+            case SERVICE_REQUEST -> {
+                openCase(session, type);
+                return pick(SERVICE_REQUEST_OPENERS);
+            }
+            case APPLIANCE_CONDITION -> {
+                openCase(session, type);
+                return pick(APPLIANCE_CONDITION_OPENERS);
             }
             case OFF_TOPIC -> {
                 return "I can only help with orders and appliance service.";
