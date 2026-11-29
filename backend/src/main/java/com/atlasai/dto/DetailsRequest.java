@@ -1,5 +1,9 @@
 package com.atlasai.dto;
 
-public record DetailsRequest(String chatId) implements ChatInput {
+import java.util.List;
+
+public record DetailsRequest(String chatId, String firstName, String lastName, String email, String phoneNumber,
+        String contractId, String purchaseOrder, String orderNUmber, List<String> skus, String description)
+        implements ChatInput {
 
 }
