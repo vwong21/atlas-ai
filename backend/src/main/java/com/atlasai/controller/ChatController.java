@@ -24,9 +24,6 @@ public class ChatController {
 
     @PostMapping("/chat")
     public ChatResponse chat(@RequestBody ChatRequest request) {
-        String chatId = request.chatId();
-        String message = request.message();
-
-        return chatPipeline.handle(chatId, message);
+        return chatPipeline.handle(request);
     }
 }

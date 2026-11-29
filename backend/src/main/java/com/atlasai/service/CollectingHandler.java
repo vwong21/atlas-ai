@@ -2,6 +2,7 @@ package com.atlasai.service;
 
 import org.springframework.stereotype.Component;
 
+import com.atlasai.dto.ChatInput;
 import com.atlasai.session.ChatSession;
 import com.atlasai.session.SessionState;
 
@@ -17,8 +18,8 @@ public class CollectingHandler implements StateHandler {
     }
 
     @Override
-    public String handleMessage(ChatSession session, String message) {
-        // TODO Auto-generated method stub
+    public String handleMessage(ChatSession session, ChatInput input) {
+
         return null;
     }
 }

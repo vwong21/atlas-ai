@@ -6,6 +6,8 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.atlasai.dto.ChatInput;
+import com.atlasai.dto.ChatRequest;
 import com.atlasai.dto.ChatResponse;
 import com.atlasai.session.ChatSession;
 import com.atlasai.session.Message;
@@ -36,16 +38,19 @@ public class ChatPipeline {
         }
     }
 
-    public ChatResponse handle(String chatId, String messageRequest) {
+    public ChatResponse handle(ChatInput input) {
         // Search for chat in session store. If doesn't exist, create new one
+        String chatId = input.chatId();
         ChatSession session = sessionStore.getOrCreate(chatId);
         session.touch();
 
         // Add customer's latest message
-        session.addMessage(new Message(Role.CUSTOMER, messageRequest));
+        if (input instanceof ChatRequest r) {
+            session.addMessage(new Message(Role.CUSTOMER, r.message()));
+        }
 
         // Calls appropriate handler for the given state
-        String reply = handlers.get(session.getState()).handleMessage(session, messageRequest);
+        String reply = handlers.get(session.getState()).handleMessage(session, input);
 
         // Add response to messages and save the session
         session.addMessage(new Message(Role.ASSISTANT, reply));
