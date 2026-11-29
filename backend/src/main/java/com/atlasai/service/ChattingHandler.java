@@ -14,6 +14,7 @@ import com.atlasai.dto.ChatRequest;
 import com.atlasai.dto.ClassifyRequest;
 import com.atlasai.dto.ClassifyResponse;
 import com.atlasai.dto.DetailsRequest;
+import com.atlasai.dto.HandlerResult;
 import com.atlasai.model.Case;
 import com.atlasai.model.CaseType;
 import com.atlasai.session.ChatSession;
@@ -61,41 +62,23 @@ public class ChattingHandler implements StateHandler {
     }
 
     @Override
-    public String handleMessage(ChatSession session, ChatInput input) {
+    public HandlerResult handleMessage(ChatSession session, ChatInput input) {
         switch (input) {
             case ChatRequest r -> {
                 CaseType type = classify(r.message()).caseType();
 
-                switch (type) {
-                    case CANCELLATION -> {
-                        openCase(session, type);
-                        return pick(CANCELLATION_OPENERS);
-                    }
-                    case RETURN_EXCHANGE -> {
-                        openCase(session, type);
-                        return pick(RETURN_EXCHANGE_OPENERS);
-                    }
-                    case SERVICE_REQUEST -> {
-                        openCase(session, type);
-                        return pick(SERVICE_REQUEST_OPENERS);
-                    }
-                    case APPLIANCE_CONDITION -> {
-                        openCase(session, type);
-                        return pick(APPLIANCE_CONDITION_OPENERS);
-                    }
-                    case OFF_TOPIC -> {
-                        return "I can only help with orders and appliance service.";
-                    }
-                    case GENERAL_QUESTION -> {
-                        return "Placeholder general answer";
-                    }
-                    default -> {
-                        return "Could you tell me a bit more about what you need help with?";
-                    }
-                }
+                return switch (type) {
+                    case CANCELLATION -> openCaseWithReply(session, type, CANCELLATION_OPENERS);
+                    case RETURN_EXCHANGE -> openCaseWithReply(session, type, RETURN_EXCHANGE_OPENERS);
+                    case SERVICE_REQUEST -> openCaseWithReply(session, type, SERVICE_REQUEST_OPENERS);
+                    case APPLIANCE_CONDITION -> openCaseWithReply(session, type, APPLIANCE_CONDITION_OPENERS);
+                    case OFF_TOPIC -> HandlerResult.reply("I can only help with orders and appliance service.");
+                    case GENERAL_QUESTION -> HandlerResult.reply("Placeholder general answer");
+                    case UNKNOWN -> HandlerResult.reply("Could you tell me a bit more about what you need help with?");
+                };
             }
             case DetailsRequest d -> {
-                return "not available yet";
+                return HandlerResult.reply("Please tell me what you need help with first.");
             }
         }
 
@@ -130,5 +113,10 @@ public class ChattingHandler implements StateHandler {
             log.error("Classifier call failed", e);
             return new ClassifyResponse(CaseType.UNKNOWN);
         }
+    }
+
+    private HandlerResult openCaseWithReply(ChatSession session, CaseType type, List<String> openers) {
+        openCase(session, type);
+        return HandlerResult.reply(pick(openers));
     }
 }
