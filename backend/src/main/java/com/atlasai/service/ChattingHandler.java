@@ -1,13 +1,17 @@
 package com.atlasai.service;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 import com.atlasai.dto.ChatInput;
 import com.atlasai.dto.ChatRequest;
@@ -53,7 +57,18 @@ public class ChattingHandler implements StateHandler {
     private final RestClient restClient;
 
     public ChattingHandler(RestClient.Builder restClientBuilder) {
-        this.restClient = restClientBuilder.baseUrl("http://localhost:8000").build();
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(3))
+                .build();
+
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(Duration.ofSeconds(5));
+
+        this.restClient = restClientBuilder
+                .baseUrl("http://localhost:8000")
+                .requestFactory(factory)
+                .build();
     }
 
     @Override
@@ -109,6 +124,9 @@ public class ChattingHandler implements StateHandler {
                 return new ClassifyResponse(CaseType.UNKNOWN);
             }
             return response;
+        } catch (RestClientResponseException e) {
+            log.error("Classifier returned {}: {}", e.getStatusCode(), e.getResponseBodyAsString());
+            return new ClassifyResponse(CaseType.UNKNOWN);
         } catch (RestClientException e) {
             log.error("Classifier call failed", e);
             return new ClassifyResponse(CaseType.UNKNOWN);

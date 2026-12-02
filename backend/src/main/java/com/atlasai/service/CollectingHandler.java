@@ -98,6 +98,7 @@ public class CollectingHandler implements StateHandler {
 
         switch (activeCase.getCaseType()) {
             case CANCELLATION -> {
+                // Check for missing data
                 return missing;
             }
             case RETURN_EXCHANGE -> {
