@@ -20,4 +20,8 @@ public class SessionStore {
     public void delete(String chatId) {
         store.remove(chatId);
     }
+
+    public ChatSession get(String chatId) {
+        return store.get(chatId);
+    }
 }

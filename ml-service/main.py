@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 class ClassifyReq(BaseModel):
-    prompt: str
+    message: str
 
 MODEL_PATH = Path(__file__).parent / "models" / "classifier.joblib"
 model = load(MODEL_PATH)
@@ -27,4 +27,4 @@ def classify(req: ClassifyReq):
     X = emb_model.encode([req.message])
     print("Predicting Outcome...")
     pred = model.predict(X)[0]
-    return{"caseType": pred}
+    return{"caseType": str(pred)}
