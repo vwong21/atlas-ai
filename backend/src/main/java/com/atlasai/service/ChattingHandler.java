@@ -87,9 +87,11 @@ public class ChattingHandler implements StateHandler {
                     case RETURN_EXCHANGE -> openCaseWithReply(session, type, RETURN_EXCHANGE_OPENERS);
                     case SERVICE_REQUEST -> openCaseWithReply(session, type, SERVICE_REQUEST_OPENERS);
                     case APPLIANCE_CONDITION -> openCaseWithReply(session, type, APPLIANCE_CONDITION_OPENERS);
-                    case OFF_TOPIC -> HandlerResult.reply("I can only help with orders and appliance service.");
+                    case OFF_TOPIC -> HandlerResult.reply(
+                            "I can only help with orders and appliance service.");
                     case GENERAL_QUESTION -> HandlerResult.reply("Placeholder general answer");
-                    case UNKNOWN -> HandlerResult.reply("Could you tell me a bit more about what you need help with?");
+                    case UNKNOWN -> HandlerResult.reply(
+                            "Could you tell me a bit more about what you need help with?");
                 };
             }
             case DetailsRequest d -> {

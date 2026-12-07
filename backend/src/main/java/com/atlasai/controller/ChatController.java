@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.atlasai.dto.ChatRequest;
 import com.atlasai.dto.ChatResponse;
+import com.atlasai.dto.DetailsRequest;
 import com.atlasai.dto.testing.LogResponse;
 import com.atlasai.model.Case;
 import com.atlasai.service.ChatPipeline;
@@ -35,10 +36,15 @@ public class ChatController {
         return chatPipeline.handle(request);
     }
 
+    @PostMapping("/chat/details")
+    public ChatResponse chatDetails(@RequestBody DetailsRequest request) {
+        return chatPipeline.handle(request);
+    }
+
     @GetMapping("/log/{chatId}")
     public LogResponse log(@PathVariable String chatId) {
         ChatSession chat = session.get(chatId);
         Case userCase = chat.getActiveCase();
-        return new LogResponse(chatId, userCase.getCaseType(), userCase.getCaseStatus());
+        return new LogResponse(chatId, userCase.getCaseType(), chat.getState());
     }
 }
