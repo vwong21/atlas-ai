@@ -3,6 +3,7 @@ package com.atlasai.service;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.slf4j.Logger;
@@ -88,17 +89,18 @@ public class ChattingHandler implements StateHandler {
                     case SERVICE_REQUEST -> openCaseWithReply(session, type, SERVICE_REQUEST_OPENERS);
                     case APPLIANCE_CONDITION -> openCaseWithReply(session, type, APPLIANCE_CONDITION_OPENERS);
                     case OFF_TOPIC -> ChatResponse.reply(session.getChatId(),
-                            "I can only help with orders and appliance service.", session.getState(), List.of());
+                            "I can only help with orders and appliance service.", session.getState(), List.of(),
+                            Map.of());
                     case GENERAL_QUESTION -> ChatResponse.reply(session.getChatId(), "Placeholder general answer",
-                            session.getState(), List.of());
+                            session.getState(), List.of(), Map.of());
                     case UNKNOWN -> ChatResponse.reply(session.getChatId(),
                             "Could you tell me a bit more about what you need help with?", session.getState(),
-                            List.of());
+                            List.of(), Map.of());
                 };
             }
             case DetailsRequest d -> {
                 return ChatResponse.reply(session.getChatId(), "Please tell me what you need help with first.",
-                        session.getState(), List.of());
+                        session.getState(), List.of(), Map.of());
             }
         }
 
@@ -140,6 +142,6 @@ public class ChattingHandler implements StateHandler {
 
     private ChatResponse openCaseWithReply(ChatSession session, CaseType type, List<String> openers) {
         openCase(session, type);
-        return ChatResponse.reply(session.getChatId(), pick(openers), session.getState(), List.of());
+        return ChatResponse.reply(session.getChatId(), pick(openers), session.getState(), List.of(), Map.of());
     }
 }

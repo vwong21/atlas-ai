@@ -1,7 +1,9 @@
 package com.atlasai.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
@@ -32,11 +34,11 @@ public class CollectingHandler implements StateHandler {
         if (activeCase == null) {
             return ChatResponse.reply(session.getChatId(),
                     "Sorry, something went wrong. Could you tell me what you need help with?", session.getState(),
-                    List.of());
+                    List.of(), Map.of());
         }
         return switch (input) {
             case ChatRequest r -> ChatResponse.reply(session.getChatId(),
-                    "Please use the form to submit requested details", session.getState(), List.of());
+                    "Please use the form to submit requested details", session.getState(), List.of(), Map.of());
             case DetailsRequest d -> handleDetails(session, activeCase, d);
         };
     }
@@ -80,13 +82,34 @@ public class CollectingHandler implements StateHandler {
 
         if (!missing.isEmpty()) {
             return ChatResponse.reply(session.getChatId(),
-                    "Still need: " + String.join(", ", missing), session.getState(), missing);
+                    "Still need: " + String.join(", ", missing), session.getState(), missing,
+                    Map.of());
         }
 
         session.setState(SessionState.CONFIRMATION);
+        Map<String, Object> detailsMap = new HashMap<>();
+        detailsMap.put("firstName", customer.getFirstName());
+        detailsMap.put("lastName", customer.getLastName());
+        detailsMap.put("email", customer.getEmail());
 
-        return ChatResponse.reply(session.getChatId(), "Thanks, I have everything I need.", session.getState(),
-                List.of());
+        detailsMap.put("phoneNumber", customer.getPhoneNumber() == null ? "" : customer.getPhoneNumber());
+
+        detailsMap.put("contractId",
+                activeCase.getOrderId().getContractId() == null ? "" : activeCase.getOrderId().getContractId());
+        detailsMap.put("purchaseOrder",
+                activeCase.getOrderId().getPurchaseOrder() == null ? "" : activeCase.getOrderId().getPurchaseOrder());
+        detailsMap.put("orderNumber",
+                activeCase.getOrderId().getOrderNumber() == null ? "" : activeCase.getOrderId().getOrderNumber());
+
+        detailsMap.put("skus",
+                activeCase.getSkus() == null ? List.of() : activeCase.getSkus());
+
+        detailsMap.put("description", activeCase.getDescription());
+
+        return ChatResponse.reply(session.getChatId(),
+                "Thanks, for providing the required details. Kindly confirm the information.", session.getState(),
+                List.of(),
+                detailsMap);
     }
 
     private static String clean(String s) {
