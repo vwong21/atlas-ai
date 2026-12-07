@@ -80,7 +80,7 @@ public class CollectingHandler implements StateHandler {
 
         if (!missing.isEmpty()) {
             return ChatResponse.reply(session.getChatId(),
-                    "Still need: " + String.join(", "), session.getState(), missing);
+                    "Still need: " + String.join(", ", missing), session.getState(), missing);
         }
 
         session.setState(SessionState.CONFIRMATION);
