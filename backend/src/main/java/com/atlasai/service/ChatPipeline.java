@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import com.atlasai.dto.ChatInput;
 import com.atlasai.dto.ChatRequest;
 import com.atlasai.dto.ChatResponse;
-import com.atlasai.dto.HandlerResult;
 import com.atlasai.session.ChatSession;
 import com.atlasai.session.Message;
 import com.atlasai.session.Role;
@@ -51,13 +50,12 @@ public class ChatPipeline {
         }
 
         // Calls appropriate handler for the given state
-        HandlerResult reply = handlers.get(session.getState()).handleMessage(session, input);
+        ChatResponse reply = handlers.get(session.getState()).handleMessage(session, input);
 
         // Add response to messages and save the session
         session.addMessage(new Message(Role.ASSISTANT, reply.reply()));
         sessionStore.save(session);
 
-        return new ChatResponse(chatId, reply.reply(), session.getState(),
-                reply.missingFields(), reply.invalidFields());
+        return reply;
     }
 }

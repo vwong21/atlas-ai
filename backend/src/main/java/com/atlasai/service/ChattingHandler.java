@@ -15,10 +15,10 @@ import org.springframework.web.client.RestClientResponseException;
 
 import com.atlasai.dto.ChatInput;
 import com.atlasai.dto.ChatRequest;
+import com.atlasai.dto.ChatResponse;
 import com.atlasai.dto.ClassifyRequest;
 import com.atlasai.dto.ClassifyResponse;
 import com.atlasai.dto.DetailsRequest;
-import com.atlasai.dto.HandlerResult;
 import com.atlasai.model.Case;
 import com.atlasai.model.CaseType;
 import com.atlasai.session.ChatSession;
@@ -77,7 +77,7 @@ public class ChattingHandler implements StateHandler {
     }
 
     @Override
-    public HandlerResult handleMessage(ChatSession session, ChatInput input) {
+    public ChatResponse handleMessage(ChatSession session, ChatInput input) {
         switch (input) {
             case ChatRequest r -> {
                 CaseType type = classify(r.message()).caseType();
@@ -87,15 +87,18 @@ public class ChattingHandler implements StateHandler {
                     case RETURN_EXCHANGE -> openCaseWithReply(session, type, RETURN_EXCHANGE_OPENERS);
                     case SERVICE_REQUEST -> openCaseWithReply(session, type, SERVICE_REQUEST_OPENERS);
                     case APPLIANCE_CONDITION -> openCaseWithReply(session, type, APPLIANCE_CONDITION_OPENERS);
-                    case OFF_TOPIC -> HandlerResult.reply(
-                            "I can only help with orders and appliance service.");
-                    case GENERAL_QUESTION -> HandlerResult.reply("Placeholder general answer");
-                    case UNKNOWN -> HandlerResult.reply(
-                            "Could you tell me a bit more about what you need help with?");
+                    case OFF_TOPIC -> ChatResponse.reply(session.getChatId(),
+                            "I can only help with orders and appliance service.", session.getState(), List.of());
+                    case GENERAL_QUESTION -> ChatResponse.reply(session.getChatId(), "Placeholder general answer",
+                            session.getState(), List.of());
+                    case UNKNOWN -> ChatResponse.reply(session.getChatId(),
+                            "Could you tell me a bit more about what you need help with?", session.getState(),
+                            List.of());
                 };
             }
             case DetailsRequest d -> {
-                return HandlerResult.reply("Please tell me what you need help with first.");
+                return ChatResponse.reply(session.getChatId(), "Please tell me what you need help with first.",
+                        session.getState(), List.of());
             }
         }
 
@@ -135,8 +138,8 @@ public class ChattingHandler implements StateHandler {
         }
     }
 
-    private HandlerResult openCaseWithReply(ChatSession session, CaseType type, List<String> openers) {
+    private ChatResponse openCaseWithReply(ChatSession session, CaseType type, List<String> openers) {
         openCase(session, type);
-        return HandlerResult.reply(pick(openers));
+        return ChatResponse.reply(session.getChatId(), pick(openers), session.getState(), List.of());
     }
 }

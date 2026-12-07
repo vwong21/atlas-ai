@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 
 import com.atlasai.dto.ChatInput;
 import com.atlasai.dto.ChatRequest;
+import com.atlasai.dto.ChatResponse;
 import com.atlasai.dto.DetailsRequest;
-import com.atlasai.dto.HandlerResult;
 import com.atlasai.model.Case;
 import com.atlasai.model.CustomerInfo;
 import com.atlasai.model.OrderId;
@@ -27,18 +27,21 @@ public class CollectingHandler implements StateHandler {
     }
 
     @Override
-    public HandlerResult handleMessage(ChatSession session, ChatInput input) {
+    public ChatResponse handleMessage(ChatSession session, ChatInput input) {
         Case activeCase = session.getActiveCase();
         if (activeCase == null) {
-            return HandlerResult.reply("Sorry, something went wrong. Could you tell me what you need help with?");
+            return ChatResponse.reply(session.getChatId(),
+                    "Sorry, something went wrong. Could you tell me what you need help with?", session.getState(),
+                    List.of());
         }
         return switch (input) {
-            case ChatRequest r -> HandlerResult.reply("Please use the form to submit requested details");
+            case ChatRequest r -> ChatResponse.reply(session.getChatId(),
+                    "Please use the form to submit requested details", session.getState(), List.of());
             case DetailsRequest d -> handleDetails(session, activeCase, d);
         };
     }
 
-    private HandlerResult handleDetails(ChatSession session, Case activeCase, DetailsRequest d) {
+    private ChatResponse handleDetails(ChatSession session, Case activeCase, DetailsRequest d) {
 
         CustomerInfo customer = session.getCustomerInfo();
         if (clean(d.firstName()) != null)
@@ -76,12 +79,14 @@ public class CollectingHandler implements StateHandler {
             missing.add("description");
 
         if (!missing.isEmpty()) {
-            return HandlerResult.reply("Still need: " + String.join(", ", missing));
+            return ChatResponse.reply(session.getChatId(),
+                    "Still need: " + String.join(", "), session.getState(), missing);
         }
 
         session.setState(SessionState.CONFIRMATION);
 
-        return HandlerResult.reply("Thanks, I have everything I need.");
+        return ChatResponse.reply(session.getChatId(), "Thanks, I have everything I need.", session.getState(),
+                List.of());
     }
 
     private static String clean(String s) {
