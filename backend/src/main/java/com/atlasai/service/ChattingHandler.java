@@ -19,6 +19,7 @@ import com.atlasai.dto.ChatRequest;
 import com.atlasai.dto.ChatResponse;
 import com.atlasai.dto.ClassifyRequest;
 import com.atlasai.dto.ClassifyResponse;
+import com.atlasai.dto.ConfirmationRequest;
 import com.atlasai.dto.DetailsRequest;
 import com.atlasai.model.Case;
 import com.atlasai.model.CaseType;
@@ -99,6 +100,10 @@ public class ChattingHandler implements StateHandler {
                 };
             }
             case DetailsRequest d -> {
+                return ChatResponse.reply(session.getChatId(), "Please tell me what you need help with first.",
+                        session.getState(), List.of(), Map.of());
+            }
+            case ConfirmationRequest c -> {
                 return ChatResponse.reply(session.getChatId(), "Please tell me what you need help with first.",
                         session.getState(), List.of(), Map.of());
             }

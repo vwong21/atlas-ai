@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import com.atlasai.dto.ChatInput;
 import com.atlasai.dto.ChatRequest;
 import com.atlasai.dto.ChatResponse;
+import com.atlasai.dto.ConfirmationRequest;
 import com.atlasai.dto.DetailsRequest;
 import com.atlasai.model.Case;
 import com.atlasai.model.CustomerInfo;
@@ -40,6 +41,8 @@ public class CollectingHandler implements StateHandler {
             case ChatRequest r -> ChatResponse.reply(session.getChatId(),
                     "Please use the form to submit requested details", session.getState(), List.of(), Map.of());
             case DetailsRequest d -> handleDetails(session, activeCase, d);
+            case ConfirmationRequest c -> ChatResponse.reply(session.getChatId(),
+                    "Please use the form to submit requested details", session.getState(), List.of(), Map.of());
         };
     }
 
