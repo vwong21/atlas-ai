@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.atlasai.dto.ChatRequest;
 import com.atlasai.dto.ChatResponse;
+import com.atlasai.dto.ConfirmationRequest;
 import com.atlasai.dto.DetailsRequest;
 import com.atlasai.dto.testing.LogResponse;
 import com.atlasai.model.Case;
@@ -38,6 +39,11 @@ public class ChatController {
 
     @PostMapping("/chat/details")
     public ChatResponse chatDetails(@RequestBody DetailsRequest request) {
+        return chatPipeline.handle(request);
+    }
+
+    @PostMapping("/chat/confirmation")
+    public ChatResponse chatConfirmation(@RequestBody ConfirmationRequest request) {
         return chatPipeline.handle(request);
     }
 

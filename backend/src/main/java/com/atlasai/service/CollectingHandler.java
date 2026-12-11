@@ -20,10 +20,6 @@ import com.atlasai.session.SessionState;
 
 @Component
 public class CollectingHandler implements StateHandler {
-    public CollectingHandler() {
-
-    }
-
     @Override
     public SessionState state() {
         return SessionState.COLLECTING;
@@ -39,10 +35,10 @@ public class CollectingHandler implements StateHandler {
         }
         return switch (input) {
             case ChatRequest r -> ChatResponse.reply(session.getChatId(),
-                    "Please use the form to submit requested details", session.getState(), List.of(), Map.of());
+                    "Invalid Request Type", session.getState(), List.of(), Map.of());
             case DetailsRequest d -> handleDetails(session, activeCase, d);
             case ConfirmationRequest c -> ChatResponse.reply(session.getChatId(),
-                    "Please use the form to submit requested details", session.getState(), List.of(), Map.of());
+                    "Invalid Request Type", session.getState(), List.of(), Map.of());
         };
     }
 
