@@ -14,6 +14,7 @@ import com.atlasai.dto.ChatResponse;
 import com.atlasai.dto.ConfirmationRequest;
 import com.atlasai.dto.DetailsRequest;
 import com.atlasai.model.Case;
+import com.atlasai.model.CaseStatus;
 import com.atlasai.model.CustomerInfo;
 import com.atlasai.model.OrderId;
 import com.atlasai.session.ChatSession;
@@ -52,7 +53,8 @@ public class ConfirmationHandler implements StateHandler {
         // customer confirmed, submit
         if (Boolean.TRUE.equals(c.confirmed())) {
             // TODO: finalize the case (copy customer info onto it, send it on)
-            session.setState(SessionState.HANDED_OFF);
+            session.setState(SessionState.CHATTING);
+            session.getActiveCase().setCaseStatus(CaseStatus.SUBMITTED);
             return ChatResponse.reply(session.getChatId(), "Case has been submitted", session.getState(),
                     List.of(), Map.of());
         }

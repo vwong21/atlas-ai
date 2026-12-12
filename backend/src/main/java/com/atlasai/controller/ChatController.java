@@ -51,6 +51,6 @@ public class ChatController {
     public LogResponse log(@PathVariable String chatId) {
         ChatSession chat = session.get(chatId);
         Case userCase = chat.getActiveCase();
-        return new LogResponse(chatId, userCase.getCaseType(), chat.getState());
+        return new LogResponse(chatId, chat.getState(), chat.getCases(), chat.getActiveCase());
     }
 }

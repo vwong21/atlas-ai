@@ -12,7 +12,6 @@ public class Case {
     private List<String> skus = new ArrayList<>();
     private OrderId orderId = new OrderId();
     private CustomerInfo customerInfo = new CustomerInfo();
-    private String destination;
     private CaseStatus caseStatus = CaseStatus.COLLECTING;
 
     public CaseType getCaseType() {
@@ -53,14 +52,6 @@ public class Case {
 
     public void setCustomerInfo(CustomerInfo customerInfo) {
         this.customerInfo = customerInfo;
-    }
-
-    public String getDestination() {
-        return destination;
-    }
-
-    public void setDestination(String destination) {
-        this.destination = destination;
     }
 
     public CaseStatus getCaseStatus() {

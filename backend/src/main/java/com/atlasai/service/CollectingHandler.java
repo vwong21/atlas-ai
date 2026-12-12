@@ -43,7 +43,7 @@ public class CollectingHandler implements StateHandler {
     }
 
     private ChatResponse handleDetails(ChatSession session, Case activeCase, DetailsRequest d) {
-
+        // Assign CustomerInfo object to customer and set available values
         CustomerInfo customer = session.getCustomerInfo();
         if (clean(d.firstName()) != null)
             customer.setFirstName(clean(d.firstName()));
@@ -53,7 +53,9 @@ public class CollectingHandler implements StateHandler {
             customer.setEmail(clean(d.email()));
         if (clean(d.phoneNumber()) != null)
             customer.setPhoneNumber(clean(d.phoneNumber()));
+        activeCase.setCustomerInfo(customer);
 
+        // Assign OrderId object to order and set available values
         OrderId orderId = new OrderId();
         orderId.setContractId(clean(d.contractId()));
         orderId.setPurchaseOrder(clean(d.purchaseOrder()));
